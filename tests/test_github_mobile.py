@@ -1,27 +1,14 @@
-import pytest
 from selene import have, be
 
-@pytest.mark.mobile
-def test_github_sign_in_mobile(browser_setup, browser_size):
-    width, height = browser_size
 
-    if width > 1000:
-        pytest.skip("It is desktop size")
+def test_github_sign_in_mobile(mobile_browser):
+    mobile_browser.open("https://github.com")
 
-    browser_setup.open("https://github.com")
-
-    browser_setup.all('a[href="/login"]').element_by(be.visible).click()
-
-    browser_setup.should(have.url_containing("login"))
+    mobile_browser.all('a[href="/login"]').element_by(be.visible).click()
+    mobile_browser.should(have.url_containing("login"))
 
 
-@pytest.mark.mobile
-def test_github_title_mobile(browser_setup, browser_size):
-    width, height = browser_size
+def test_github_title_mobile(mobile_browser):
+    mobile_browser.open("https://github.com")
 
-    if width > 1000:
-        pytest.skip("It is desktop size")
-
-    browser_setup.open("https://github.com")
-
-    browser_setup.should(have.title_containing("GitHub"))
+    mobile_browser.should(have.title_containing("GitHub"))

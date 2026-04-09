@@ -2,34 +2,65 @@ import pytest
 from selene import browser
 from selenium import webdriver
 
-DESKTOP = (1920, 1080)
-MOBILE = (380, 812)
+DESKTOP_SIZES = [
+    (1920, 1080),
+    (1366, 768),
+]
 
-def pytest_generate_tests(metafunc):
-    if "browser_size" in metafunc.fixturenames:
-        metafunc.parametrize(
-            "browser_size",
-            [DESKTOP, MOBILE],
-            indirect=True
-        )
+MOBILE_SIZES = [
+    (380, 812),
+    (375, 667),
+]
 
-@pytest.fixture
-def browser_setup(browser_size):
+
+@pytest.fixture(params=DESKTOP_SIZES)
+def desktop_browser(request):
+    width, height = request.param
+
     options = webdriver.ChromeOptions()
     driver = webdriver.Chrome(options=options)
 
-    browser.config.timeout = 5
-
-    width, height = browser_size
     driver.set_window_size(width, height)
-
     browser.config.driver = driver
+    browser.config.timeout = 5
 
     yield browser
 
     browser.quit()
 
-@pytest.fixture
-def browser_size(request):
-    return request.param
 
+@pytest.fixture(params=MOBILE_SIZES)
+def mobile_browser(request):
+    width, height = request.param
+
+    options = webdriver.ChromeOptions()
+    driver = webdriver.Chrome(options=options)
+
+    driver.set_window_size(width, height)
+    browser.config.driver = driver
+    browser.config.timeout = 5
+
+    yield browser
+
+    browser.quit()
+
+
+@pytest.fixture(params=DESKTOP_SIZES + MOBILE_SIZES)
+def setup_browser(request):
+    width, height = request.param
+
+    options = webdriver.ChromeOptions()
+    driver = webdriver.Chrome(options=options)
+
+    driver.set_window_size(width, height)
+    browser.config.driver = driver
+    browser.config.timeout = 5
+
+    if width > 900:
+        device = "desktop"
+    else:
+        device = "mobile"
+
+    yield browser, device
+
+    browser.quit()
